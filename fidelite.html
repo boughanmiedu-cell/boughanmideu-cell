@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carte fidélité — cho'piz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav" onclick="toggleMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Accueil cho'pizz">
+      <img src="logo-chopizz.jpg" alt="Logo cho'pizz">
+      <span><strong>cho'piz</strong><small>La pizza qui vous fidélise !</small></span>
+    </a>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer le thème" onclick="toggleTheme()"></button>
+  </div>
+</header>
+
+<div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
+
+<nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+  <div class="nav-drawer-header">
+    <strong>cho'piz</strong>
+    <button class="nav-close" type="button" aria-label="Fermer le menu" onclick="closeMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="fidelite.html">Carte fidélité</a>
+  <a href="anniversaire.html">Anniversaire</a>
+  <a href="horaires.html">Horaires</a>
+  <a href="login.html">Connexion</a>
+</nav>
+
+<main class="container">
+  <h2 class="section-title">Ma carte fidélité</h2>
+
+  <div class="card">
+    <div id="loyaltyUserNotice" class="muted" style="margin-bottom: 10px;"></div>
+    <p>Achetez <strong>10 pizzas</strong> au restaurant, scannez le QR code officiel en caisse à chaque visite et recevez <strong>15 % de réduction</strong> !</p>
+
+    <div class="tampons" id="tampons"></div>
+    <strong id="compteur" style="font-size: 1.15rem;">0 / 10 tampons</strong>
+
+    <div class="promo-ticket-wrapper" id="promoTicketBox" style="display: none;">
+      <div class="notice" style="display: block; margin-bottom: 16px;">
+        Félicitations ! Votre carte est complète : vous avez gagné <strong>-15 % de réduction</strong> sur votre commande.
+      </div>
+
+      <div class="promo-ticket">
+        <div class="ticket-header">
+          <span>CHO'PIZ — TICKET FIDÉLITÉ</span>
+          <span class="ticket-badge">-15 % PROMO</span>
+        </div>
+        <div class="ticket-body">
+          <p class="ticket-discount">15 % DE RÉDUCTION</p>
+          <p class="muted">Présentez ce ticket en caisse chez cho'piz pour appliquer votre remise.</p>
+          <div class="ticket-meta">
+            <div><small>Titulaire :</small><strong id="ticketOwner">Client Fidèle</strong></div>
+            <div><small>Code Ticket :</small><strong id="ticketCode">CHOPIZ-15-XXXX</strong></div>
+            <div><small>Statut :</small><strong>VALIDE</strong></div>
+          </div>
+        </div>
+        <div class="ticket-footer">
+          <button class="btn gold" type="button" onclick="utiliserTicketPromo()">Valider l'utilisation en caisse</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scan-panel">
+      <strong>Scanner le QR code officiel du restaurant</strong>
+      <p class="muted">Lors de votre achat chez cho'piz, scannez uniquement le QR code officiel présenté en caisse pour valider votre tampon.</p>
+
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" id="startScan" type="button" onclick="demarrerScan()">Ouvrir la caméra et scanner</button>
+        <button class="btn gold" id="stopScan" type="button" onclick="arreterScan()" style="display:none">Arrêter la caméra</button>
+      </div>
+
+      <div id="reader"></div>
+      <p class="scan-status" id="scanStatus" role="status">Prêt à scanner le QR code officiel du restaurant.</p>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 cho'piz — Fait avec passion et fromage</footer>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

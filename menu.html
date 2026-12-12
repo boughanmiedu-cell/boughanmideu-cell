@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — cho'piz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav" onclick="toggleMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Accueil cho'pizz">
+      <img src="logo-chopizz.jpg" alt="Logo cho'pizz">
+      <span><strong>cho'piz</strong><small>La pizza qui vous fidélise !</small></span>
+    </a>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer le thème" onclick="toggleTheme()"></button>
+  </div>
+</header>
+
+<div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
+
+<nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+  <div class="nav-drawer-header">
+    <strong>cho'piz</strong>
+    <button class="nav-close" type="button" aria-label="Fermer le menu" onclick="closeMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="fidelite.html">Carte fidélité</a>
+  <a href="anniversaire.html">Anniversaire</a>
+  <a href="horaires.html">Horaires</a>
+  <a href="login.html">Connexion</a>
+</nav>
+
+<main class="container">
+  <h2 class="section-title">Notre menu</h2>
+  <p>Découvrez toutes les spécialités de cho'piz.</p>
+  <input class="search" id="search" type="search" placeholder="Rechercher un plat...">
+  <div class="category-list" id="categories"></div>
+  <div class="menu-stack" id="products"></div>
+</main>
+
+<footer>© 2026 cho'piz — Fait avec passion et fromage</footer>
+<script src="app.js"></script>
+<script src="menu-data.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

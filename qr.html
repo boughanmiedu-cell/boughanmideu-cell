@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Officiel Restaurant — cho'piz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav" onclick="toggleMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Accueil cho'pizz">
+      <img src="logo-chopizz.jpg" alt="Logo cho'pizz">
+      <span><strong>cho'piz</strong><small>La pizza qui vous fidélise !</small></span>
+    </a>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Changer le thème" onclick="toggleTheme()"></button>
+  </div>
+</header>
+
+<div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
+
+<nav class="main-nav" id="mainNav" aria-label="Navigation principale">
+  <div class="nav-drawer-header">
+    <strong>cho'piz</strong>
+    <button class="nav-close" type="button" aria-label="Fermer le menu" onclick="closeMobileNav()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <a href="index.html">Accueil</a>
+  <a href="menu.html">Menu</a>
+  <a href="fidelite.html">Carte fidélité</a>
+  <a href="anniversaire.html">Anniversaire</a>
+  <a href="horaires.html">Horaires</a>
+  <a href="login.html">Connexion</a>
+</nav>
+
+<main class="container" style="display:flex; justify-content:center; align-items:center;">
+  <div class="card" style="max-width:440px; width:100%; text-align:center; border:3px solid var(--red);">
+    <div style="background:var(--red); color:var(--white); padding:16px; border-radius:14px; margin-bottom:18px;">
+      <h2 style="font-size:1.6rem; font-weight:900; letter-spacing:1px;">CHO'PIZ</h2>
+      <p style="font-size:0.9rem; font-weight:700;">QR CODE OFFICIEL POUR VALIDER VOTRE ACHAT</p>
+    </div>
+
+    <div id="restaurantQrBox" style="display:inline-block; background:#ffffff; padding:18px; border-radius:16px; border:2.5px solid var(--red);"></div>
+
+    <p style="margin-top:16px; font-weight:800; font-size:1.05rem;">1 SCAN = +1 TAMPON FIDÉLITÉ</p>
+    <p class="muted" style="margin-top:4px; font-family:monospace;">CHOPIZ-ACHAT:RESTAURANT-2026</p>
+
+    <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn gold" type="button" onclick="downloadRestaurantQR()">Télécharger le QR (PNG)</button>
+      <a class="btn outline" href="fidelite.html">Tester avec le scanner</a>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 cho'piz — Fait avec passion et fromage</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="app.js"></script>
+<script>
+  const qrPayload = "CHOPIZZ-ACHAT:RESTAURANT-2026";
+  if (typeof QRCode !== "undefined") {
+    new QRCode(document.getElementById("restaurantQrBox"), {
+      text: qrPayload,
+      width: 240,
+      height: 240,
+      colorDark: "#0b0b0b",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  }
+
+  function downloadRestaurantQR() {
+    const img = document.querySelector("#restaurantQrBox img");
+    const canvas = document.querySelector("#restaurantQrBox canvas");
+    const src = img && img.src ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
+    if (!src) return;
+    const link = document.createElement("a");
+    link.href = src;
+    link.download = "qr-chopizz-officiel.png";
+    link.click();
+  }
+</script>
+</body>
+</html>
