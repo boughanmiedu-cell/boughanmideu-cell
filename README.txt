@@ -1,4 +1,4 @@
-CHO'PIZZ — SITE WEB MULTI-PAGES
+CHO'PIZ — SITE WEB MULTI-PAGES
 
 Fichiers :
 - index.html : accueil
@@ -12,10 +12,11 @@ Fichiers :
 - app.js : thème, compte, tampons, anniversaire, horaires et scanner QR
 - menu-data.js : plats, descriptions et prix
 - menu.js : affichage empilé avec miniature, catégories et recherche
+- qr-chopiz.png : image du QR code officiel
 - logo-chopizz.jpg : logo principal du restaurant
 
 QR CODE OFFICIEL :
-- Valeur unique acceptée : CHOPIZZ-ACHAT:RESTAURANT-2026
+- Valeur unique acceptée : CHOPIZ-ACHAT:RESTAURANT-2026
 - Tout autre QR code est refusé par le scanner.
 
 TEST SUR TÉLÉPHONE :

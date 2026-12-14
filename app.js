@@ -45,6 +45,44 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
+/* Date et heure du restaurant (Tunisie), quel que soit le réglage du téléphone */
+function restaurantNow() {
+  const parts = {};
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Tunis", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+  }).formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+  const date = `${parts.year}-${parts.month}-${parts.day}`;
+  return {
+    date,
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    weekday: new Date(date + "T12:00:00Z").getUTCDay(),
+    minutes: Number(parts.hour) * 60 + Number(parts.minute)
+  };
+}
+
+/* Empreinte SHA-256 pour ne pas enregistrer le mot de passe en clair */
+async function hashPassword(email, password) {
+  if (!window.crypto || !window.crypto.subtle) return password;
+  const data = new TextEncoder().encode(email + ":" + password);
+  const digest = await window.crypto.subtle.digest("SHA-256", data);
+  return "sha256:" + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* Les tampons gagnés sans être connecté suivent le client sur son compte */
+function mergeGuestStamps() {
+  const guest = parseInt(getStorage("chopizz_tampons_guest") || "0", 10) || 0;
+  if (guest <= 0 || !getCurrentUser()) return;
+  const total = getStampCount() + guest;
+  setStorage(getStampsStorageKey(), String(Math.min(total, 10)));
+  const guestTicket = getStorage("chopizz_ticket_guest");
+  if (guestTicket && !getStorage(getTicketStorageKey())) setStorage(getTicketStorageKey(), guestTicket);
+  removeStorage("chopizz_tampons_guest");
+  removeStorage("chopizz_ticket_guest");
+}
+
 /* MOBILE & SECURE CONTEXT HELPERS */
 function isMobileDevice() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
@@ -170,8 +208,12 @@ function loginWithGoogle() {
     alert("Adresse e-mail invalide.");
     return;
   }
+  if (safeParseJSON(getStorage("chopizz_users_db"), {})[cleanEmail]) {
+    alert("Ce compte est protégé par un mot de passe. Connectez-vous avec le formulaire.");
+    return;
+  }
   const rawName = cleanEmail.split("@")[0].replace(/[._-]+/g, " ");
-  const formattedName = rawName.replace(/\b\w/g, c => c.toUpperCase()) || "Client cho'pizz";
+  const formattedName = rawName.replace(/\b\w/g, c => c.toUpperCase()) || "Client cho'piz";
 
   const user = {
     name: formattedName,
@@ -179,11 +221,12 @@ function loginWithGoogle() {
     provider: "Google"
   };
   setStorage("chopizz_current_user", JSON.stringify(user));
+  mergeGuestStamps();
   renderAuthPage();
   renderStamps();
 }
 
-function handleGmailAuth(event) {
+async function handleGmailAuth(event) {
   event.preventDefault();
   const emailInput = document.getElementById("userEmail");
   const passInput = document.getElementById("userPassword");
@@ -201,28 +244,32 @@ function handleGmailAuth(event) {
 
   const usersDB = safeParseJSON(getStorage("chopizz_users_db"), {});
 
+  const passwordHash = await hashPassword(email, password);
+
   if (authMode === "signup") {
     const fullName = (nameInput && nameInput.value.trim()) || email.split("@")[0];
     if (usersDB[email]) {
       if (err) err.textContent = "Ce compte Gmail existe déjà. Connectez-vous.";
       return;
     }
-    usersDB[email] = { name: fullName, email, password, provider: "Gmail" };
-    setStorage("chopizz_users_db", JSON.stringify(usersDB));
-    setStorage("chopizz_current_user", JSON.stringify({ name: fullName, email, provider: "Gmail" }));
-  } else if (usersDB[email]) {
-    if (usersDB[email].password !== password) {
+    usersDB[email] = { name: fullName, email, password: passwordHash, provider: "Gmail" };
+  } else {
+    const account = usersDB[email];
+    if (!account) {
+      if (err) err.textContent = "Aucun compte avec cette adresse. Choisissez « Créer un compte ».";
+      return;
+    }
+    if (account.password !== passwordHash && account.password !== password) {
       if (err) err.textContent = "Mot de passe incorrect.";
       return;
     }
-    setStorage("chopizz_current_user", JSON.stringify({ name: usersDB[email].name, email, provider: "Gmail" }));
-  } else {
-    const fallbackName = email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-    usersDB[email] = { name: fallbackName, email, password, provider: "Gmail" };
-    setStorage("chopizz_users_db", JSON.stringify(usersDB));
-    setStorage("chopizz_current_user", JSON.stringify({ name: fallbackName, email, provider: "Gmail" }));
+    account.password = passwordHash;
   }
 
+  setStorage("chopizz_users_db", JSON.stringify(usersDB));
+  setStorage("chopizz_current_user", JSON.stringify({ name: usersDB[email].name, email, provider: "Gmail" }));
+  mergeGuestStamps();
+  event.target.reset();
   if (err) err.textContent = "";
   renderAuthPage();
   renderStamps();
@@ -261,15 +308,21 @@ function renderAuthPage() {
 function notify(message) {
   if ("Notification" in window && Notification.permission === "granted") {
     try {
-      new Notification("cho'pizz", { body: message });
+      new Notification("cho'piz", { body: message });
     } catch (e) {}
+  }
+}
+
+function askNotificationPermission() {
+  if ("Notification" in window && Notification.permission === "default") {
+    try { Notification.requestPermission(); } catch (e) {}
   }
 }
 
 function ensureTicketCode() {
   let ticketCode = getStorage(getTicketStorageKey());
   if (!ticketCode) {
-    ticketCode = "CHOPIZZ-15-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+    ticketCode = "CHOPIZ-15-" + Math.random().toString(36).substring(2, 6).toUpperCase();
     setStorage(getTicketStorageKey(), ticketCode);
   }
   return ticketCode;
@@ -333,7 +386,7 @@ function renderStamps() {
       const ticketCode = ensureTicketCode();
       const ownerEl = document.getElementById("ticketOwner");
       const codeEl = document.getElementById("ticketCode");
-      if (ownerEl) ownerEl.textContent = user ? user.name : "Client cho'pizz";
+      if (ownerEl) ownerEl.textContent = user ? user.name : "Client cho'piz";
       if (codeEl) codeEl.textContent = ticketCode;
       ticketBox.style.display = "block";
     } else {
@@ -345,33 +398,43 @@ function renderStamps() {
 /* ANNIVERSAIRE */
 function enregistrerAnniv() {
   const input = document.getElementById("dateAnniv");
+  if (getStorage("chopizz_anniv")) return;
   if (!input || !input.value) {
     alert("Veuillez entrer votre date de naissance.");
     return;
   }
+  if (input.value > restaurantNow().date || input.value < "1900-01-01") {
+    alert("Date de naissance invalide.");
+    return;
+  }
+  if (!confirm("Confirmer cette date ? Elle ne pourra plus être modifiée.")) return;
   setStorage("chopizz_anniv", input.value);
+  askNotificationPermission();
   verifierAnniv();
 }
 
 function verifierAnniv() {
   const input = document.getElementById("dateAnniv");
   const box = document.getElementById("promoAnniv");
-  if (!box) return;
+  const saveBtn = document.getElementById("saveAnniv");
   const saved = getStorage("chopizz_anniv");
-  if (input && saved) input.value = saved;
-  if (!saved) {
-    box.style.display = "none";
-    return;
+  if (input && saved) {
+    input.value = saved;
+    input.disabled = true;
+    if (saveBtn) saveBtn.style.display = "none";
   }
-  const parts = saved.split("-");
-  if (parts.length !== 3) {
-    box.style.display = "none";
-    return;
-  }
-  const now = new Date();
-  const isBirthday = Number(parts[1]) === now.getMonth() + 1 && Number(parts[2]) === now.getDate();
-  box.style.display = isBirthday ? "block" : "none";
-  if (isBirthday) {
+
+  const parts = (saved || "").split("-").map(Number);
+  const today = restaurantNow();
+  const leap = new Date(today.year, 1, 29).getMonth() === 1;
+  let month = parts[1];
+  let day = parts[2];
+  if (month === 2 && day === 29 && !leap) day = 28;
+  const isBirthday = parts.length === 3 && month === today.month && day === today.day;
+
+  if (box) box.style.display = isBirthday ? "block" : "none";
+  if (isBirthday && getStorage("chopizz_anniv_notified") !== today.date) {
+    setStorage("chopizz_anniv_notified", today.date);
     notify("Joyeux anniversaire ! Votre offre -20 % est disponible aujourd'hui !");
   }
 }
@@ -380,7 +443,7 @@ function verifierAnniv() {
 function majHoraires() {
   const table = document.getElementById("tableHoraires");
   if (!table) return;
-  const today = new Date().getDay();
+  const today = restaurantNow().weekday;
   const rows = table.querySelectorAll("[data-day]");
   const status = document.getElementById("statut");
 
@@ -396,8 +459,7 @@ function majHoraires() {
   });
 
   if (!status) return;
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
+  const mins = restaurantNow().minutes;
   const open = mins >= (11 * 60) && mins < (23 * 60 + 30);
   status.innerHTML = open
     ? '<span class="today">Ouvert actuellement (11h00 – 23h30). Bon appétit.</span>'
@@ -406,7 +468,7 @@ function majHoraires() {
 
 /* RESTAURANT QR SCANNER (OFFICIAL QR ONLY) */
 function isOfficialChopizzQr(decodedText) {
-  return typeof decodedText === "string" && decodedText.trim() === CHOPIZZ_OFFICIAL_QR;
+  return typeof decodedText === "string" && decodedText.trim() === CHOPIZ_OFFICIAL_QR;
 }
 
 function setScanStatus(message) {
@@ -425,13 +487,13 @@ async function handleDecodedQr(decodedText) {
   if (isHandlingScan) return;
 
   if (!isOfficialChopizzQr(decodedText)) {
-    setScanStatus("QR refusé : seul le QR code officiel cho'pizz est accepté.");
+    setScanStatus("QR refusé : seul le QR code officiel cho'piz est accepté.");
     return;
   }
 
   isHandlingScan = true;
   const cleanCode = decodedText.trim();
-  const todayStamp = new Date().toISOString().slice(0, 10);
+  const todayStamp = restaurantNow().date;
   const dailyKey = `${cleanCode}_${todayStamp}`;
   const used = safeParseJSON(getStorage("chopizz_used_purchase_codes"), []);
 
@@ -459,6 +521,7 @@ async function demarrerScan() {
   }
 
   isHandlingScan = false;
+  askNotificationPermission();
   toggleScanButtons(true);
   setScanStatus("Ouverture de la caméra en cours...");
 
@@ -466,7 +529,11 @@ async function demarrerScan() {
     await arreterScan();
     toggleScanButtons(true);
 
-    chopizzQrScanner = new Html5Qrcode("reader", { verbose: false });
+    const scanner = new Html5Qrcode("reader", {
+      verbose: false,
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE]
+    });
+    chopizzQrScanner = scanner;
 
     const scanConfig = {
       fps: 10,
@@ -477,7 +544,7 @@ async function demarrerScan() {
     };
 
     try {
-      await chopizzQrScanner.start(
+      await scanner.start(
         { facingMode: "environment" },
         scanConfig,
         handleDecodedQr,
@@ -489,7 +556,7 @@ async function demarrerScan() {
         throw primaryErr;
       }
       const rearCam = cameras.find(cam => /back|rear|environment/i.test(cam.label || "")) || cameras[cameras.length - 1];
-      await chopizzQrScanner.start(
+      await scanner.start(
         rearCam.id,
         scanConfig,
         handleDecodedQr,
@@ -497,9 +564,16 @@ async function demarrerScan() {
       );
     }
 
+    // « Arrêter » a été pressé pendant l'ouverture : on libère la caméra
+    if (chopizzQrScanner !== scanner) {
+      await scanner.stop();
+      scanner.clear();
+      return;
+    }
+
     setScanStatus(isMobileDevice()
-      ? "Caméra arrière active : visez le QR code officiel cho'pizz."
-      : "Caméra active : visez le QR code officiel cho'pizz.");
+      ? "Caméra arrière active : visez le QR code officiel cho'piz."
+      : "Caméra active : visez le QR code officiel cho'piz.");
   } catch (error) {
     setScanStatus("Caméra bloquée ou indisponible. Autorisez la caméra dans votre navigateur (HTTPS requis sur téléphone).");
     toggleScanButtons(false);

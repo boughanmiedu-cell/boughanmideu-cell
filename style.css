@@ -1,5 +1,5 @@
 /* =========================================================
-   CHO'PIZZ — COMPLETE MOBILE & DESKTOP STYLESHEET
+   CHO'PIZ — COMPLETE MOBILE & DESKTOP STYLESHEET
    Palette: #f8b698, #b51900, #d65d1c, #ffb300, #f5d491
    Dark Mode: Black allowed on background & surfaces
    Animated elements: Solid white (#ffffff) contoured with red (#b51900)
@@ -994,8 +994,9 @@ footer {
     box-shadow: 10px 0 32px rgba(0, 0, 0, 0.35);
     z-index: 300;
     transform: translateX(-105%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
     overflow-y: auto;
+    visibility: hidden;
   }
 
   [data-theme="dark"] .main-nav {
@@ -1004,6 +1005,7 @@ footer {
 
   .main-nav.open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .nav-drawer-header {

@@ -13,6 +13,10 @@
       .replace(/'/g, "&#39;");
   }
 
+  function fold(text) {
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe");
+  }
+
   function sanitizePhoto(src) {
     const clean = typeof src === "string" ? src.trim() : "";
     if (!clean) return "logo-chopizz.jpg";
@@ -25,7 +29,7 @@
   const normalizedMenu = window.CHOPPIZZ_MENU.map((item, idx) => ({
     id: item.id ?? idx + 1,
     category: String(item.category || "Menu"),
-    name: String(item.name || "Spécialité cho'pizz"),
+    name: String(item.name || "Spécialité cho'piz"),
     price: item.price ? String(item.price) : "",
     desc: item.desc ? String(item.desc) : "",
     photo: sanitizePhoto(item.photo || item.image || "logo-chopizz.jpg")
@@ -60,10 +64,10 @@
       const matchesCategory = activeCategory === "Tout" || item.category === activeCategory;
       const matchesQuery =
         !query ||
-        item.name.toLowerCase().includes(query) ||
-        item.desc.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query) ||
-        item.price.toLowerCase().includes(query);
+        fold(item.name).includes(query) ||
+        fold(item.desc).includes(query) ||
+        fold(item.category).includes(query) ||
+        fold(item.price).includes(query);
       return matchesCategory && matchesQuery;
     });
 
@@ -115,7 +119,7 @@
   }
 
   searchEl.addEventListener("input", e => {
-    query = e.target.value.trim().toLowerCase();
+    query = fold(e.target.value.trim());
     renderProducts();
   });
 
