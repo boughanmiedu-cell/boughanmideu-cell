@@ -1,4 +1,4 @@
-const CHOPIZ_OFFICIAL_QR = "CHOPIZZ-ACHAT:RESTAURANT-2026";
+const CHOPIZ_OFFICIAL_QR = "CHOPIZ-ACHAT:RESTAURANT-2026";
 let authMode = "login";
 let chopizzQrScanner = null;
 let isHandlingScan = false;
